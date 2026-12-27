@@ -1,0 +1,22 @@
+// Builds report/report.pdf. All results come from report/results.json (npm run experiments).
+import { readFileSync } from 'node:fs';
+import { build, chain, eq, fig, flow, frac, i, n, o, plot, sub, sup, table } from './kit.js';
+const R = JSON.parse(readFileSync('report/results.json', 'utf8')), pc = (v, d = 0) => `${(v * 100).toFixed(d)}%`, tool = (t) => fig('<img src="figures/tool.png" alt="">', t, true);
+const G = R.gates, rule = (n, r) => R.rules.find((x) => x.sensors === n && x.rule === r);
+const g = plot({ x: [1, 5], y: [0, 100], xs: [1, 2, 3, 4, 5], ys: [0, 25, 50, 75, 100], xl: 'Number of gateways', yl: 'Messages received (%)', lines: [{ name: 'Planned places', dots: true, pts: G.map((r) => [r.n, r.planned * 100]) }, { name: 'Random places', dots: true, pts: G.map((r) => [r.n, r.random * 100]) }], legend: { x: 215, y: 110 } });
+await build({ title: 'Planning LoRa Sensor Networks for Large Farms', subtitle: 'Gateway places, data rates and battery life',
+  abstract: `LoRa sensors send small messages over many kilometers. This project chooses the places of the gateways, sets the data rate of each sensor, and simulates every message. For 300 sensors on 25 km × 25 km, three planned gateways received ${pc(G[2].planned)} of the messages, compared with ${pc(G[2].random)} at random places. Planned data rates also gave about ${(rule(300, 'fast').years / rule(300, 'slow').years).toFixed(0)} times the battery life of the slowest rate. The radio signals were modeled and not measured.`,
+  terms: 'Internet of Things, LoRa, low-power networks, network planning.', body: `
+<h2>I. Introduction</h2><p>Soil and water sensors stand far apart and run on batteries for years. A gateway in the wrong place leaves many of them without a connection. This project has three aims:</p>
+<ul><li>find good places for a given number of gateways;</li><li>give each sensor a suitable data rate;</li><li>predict lost messages and battery life.</li></ul>
+<h2>II. System</h2>${fig(chain([['Map', 'sensors and area'], ['Signal model', 'loss over distance'], ['Places', 'for the gateways'], ['Data rate', 'per sensor'], ['Simulation', 'every message']]), 'Planning steps.', true)}
+<h2>III. Method</h2><h3>A. Data rate</h3><p>LoRa has six spreading factors (SF). A higher factor reaches farther but takes longer to send. Each sensor gets the lowest factor with 8 dB of reserve.</p>${table('25-Byte Message, Once per Hour', ['Factor', 'Time on air (ms)', 'Battery life (years)'], R.radio.map((r) => [`SF${r.sf}`, r.ms.toFixed(0), r.years.toFixed(1)]))}
+<h3>B. Places</h3><p>The program adds one gateway after the other at the place that connects most sensors. It then moves single gateways as long as this helps.</p>
+<h3>C. Collisions</h3><p>Two messages with the same factor and channel disturb each other when they overlap [1]. The stronger one survives if it is 6 dB stronger. Without this effect, the simulation agreed with the known formula for random access [2] within two percentage points.</p>
+<h2>IV. Results</h2>${fig(g, '300 sensors on 25 km × 25 km, mean of eight maps.')}
+${table('Two Gateways, 12 km × 12 km, a Message Every 15 min', ['Sensors', 'Slowest rate for all', 'Planned rates'], [300, 1000, 3000].map((k) => [k, pc(rule(k, 'slow').share, 1), pc(rule(k, 'fast').share, 1)]))}
+<ul><li>Three planned gateways were better than five at random places (${pc(G[2].planned)} against ${pc(G[4].random)}).</li><li>Setting all sensors to the slowest rate is safe only in small networks. With 3000 sensors, ${pc(1 - rule(3000, 'slow').share)} of the messages were lost.</li></ul>
+<h2>V. Interactive Tool</h2>${tool('Tool with two gateways, redrawn in black and white. Crosses are sensors with a poor connection.')}
+<h2>VI. Limitations</h2><ul><li>Hills and buildings are not on the map. They appear only as random changes of the signal.</li><li>Messages with different factors do not disturb each other in the model.</li><li>Battery life uses typical data-sheet currents.</li></ul>
+<h2>VII. Conclusion</h2><p>Good places are worth more than additional gateways. The next step is to measure the signal at a few points of a real farm and to correct the model.</p>`,
+  refs: ['M. C. Bor, U. Roedig, T. Voigt, and J. M. Alonso, "Do LoRa low-power wide-area networks scale?" in <i>Proc. 19th ACM Int. Conf. Model., Anal. Simul. Wireless Mobile Syst.</i>, 2016, pp. 59–67.', 'N. Abramson, "The ALOHA system: Another alternative for computer communications," in <i>Proc. AFIPS Fall Joint Comput. Conf.</i>, vol. 37, 1970, pp. 281–285.'] });

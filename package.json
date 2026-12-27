@@ -1,0 +1,15 @@
+{
+  "name": "lora-sensor-planner",
+  "version": "1.0.0",
+  "description": "Plans gateways, data rates and battery life of a LoRa sensor network",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "experiments": "node scripts/experiments.js"
+  }
+}

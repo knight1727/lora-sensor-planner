@@ -1,0 +1,4 @@
+// Black and white screenshot for the report (needs npm start).
+import { shoot } from './shot.js';
+const css = ":root{--ink:#111;--soft:#444;--line:#aaa;--page:#fff;--panel:#fff;--main:#222;--bad:#000;--edge:#666;--on:#fff;--focus:#000;color-scheme:light}html{filter:grayscale(1)}section{border:1px solid #999}.sum{border:0}#map svg{background:#fff}[fill=\"#2c7a34\"]{fill:#000}[fill=\"#d99a00\"]{fill:#888}[fill=\"#b4530a\"]{fill:#fff;stroke:#000}[stroke=\"#7b2d8e\"]{stroke:#000}.k1{--c:#000}.k2{--c:#888}.k3{--c:#fff}.k3::before{outline:1px solid #000}.k4{--c:#000}";
+await shoot([{ file: 'report/figures/tool.png', url: 'http://127.0.0.1:4410/', width: 1240, height: 960, scale: 2, prepare: `document.head.insertAdjacentHTML('beforeend', '<style>' + ${JSON.stringify(css)} + '</style>');;new Promise((r) => setTimeout(r, 700))` }]);
